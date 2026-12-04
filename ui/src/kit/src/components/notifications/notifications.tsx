@@ -55,7 +55,7 @@ export class Notifications extends React.Component<NotificationsProps> {
                     {next.content}
                 </div>
             ), {
-                position: 'bottom-right',
+                position: toast.POSITION.BOTTOM_RIGHT,
                 closeOnClick: false,
                 pauseOnHover: true,
                 pauseOnFocusLoss: true,

@@ -10,7 +10,6 @@ import help from './help';
 import login from './login';
 import settings from './settings';
 import {Layout, ThemeWrapper} from './shared/components/layout/layout';
-import {GlyphName} from './shared/components/glyph';
 import {Page} from './shared/components';
 import {Spinner} from './shared/components';
 import {VersionPanel} from './shared/components/version-info/version-info-panel';
@@ -42,8 +41,7 @@ interface NavItem {
     title: string;
     tooltip?: string;
     path: string;
-    glyph?: GlyphName;
-    iconClassName?: string;
+    iconClassName: string;
 }
 
 const navItems: NavItem[] = [
@@ -51,30 +49,30 @@ const navItems: NavItem[] = [
         title: 'Applications',
         tooltip: 'Manage your applications, and diagnose health problems.',
         path: '/applications',
-        glyph: 'application'
+        iconClassName: 'kit-icon kit-icon-application'
     },
     {
         title: 'ApplicationSets',
         tooltip: 'Manage your ApplicationSets, and diagnose health problems.',
         path: '/applicationsets',
-        glyph: 'applicationset'
+        iconClassName: 'kit-icon kit-icon-applicationset'
     },
     {
         title: 'Settings',
         tooltip: 'Manage your repositories, projects, settings',
         path: '/settings',
-        glyph: 'settings'
+        iconClassName: 'kit-icon kit-icon-settings'
     },
     {
-        title: 'User info',
+        title: 'User Info',
         path: '/user-info',
-        glyph: 'user'
+        iconClassName: 'fa fa-user-circle'
     },
     {
         title: 'Documentation',
         tooltip: 'Read the documentation, and get help and assistance.',
         path: '/help',
-        glyph: 'docs'
+        iconClassName: 'kit-icon kit-icon-docs'
     }
 ];
 
@@ -255,7 +253,7 @@ export class App extends React.Component<
                     </Helmet>
                     <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', flexDirection: 'column', gap: '12px'}}>
                         <Spinner show={true} />
-                        <span style={{color: 'var(--hz-dim)'}}>Checking session…</span>
+                        <span style={{color: '#6d7f8b'}}>Checking session…</span>
                     </div>
                 </React.Fragment>
             );

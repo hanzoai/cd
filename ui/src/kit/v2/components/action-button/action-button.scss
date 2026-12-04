@@ -58,9 +58,9 @@
 
     &:hover > &__background,
     &--selected > &__background {
-        background-color: $kit-color-gray-7;
-        border-color: $kit-color-gray-7;
-        color: $kit-color-gray-7;
+        background-color: $sherbert;
+        border-color: $sherbert;
+        color: $sherbert;
         transform: scale(1.02);
     }
 

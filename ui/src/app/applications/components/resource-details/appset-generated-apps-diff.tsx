@@ -169,14 +169,14 @@ export const AppSetGeneratedAppsDiff = (props: AppSetGeneratedAppsDiffProps) => 
                 <div className='white-box__details'>
                     {permissionDenied ? (
                         <>
-                            <p>Permission denied</p>
+                            <p>PERMISSION DENIED</p>
                             <div>
                                 You need <code>applicationsets, create</code> permission on project <code>{rbacProject || 'unknown'}</code> to preview generated Applications.
                             </div>
                         </>
                     ) : (
                         <>
-                            <p>Preview failed</p>
+                            <p>PREVIEW FAILED</p>
                             <pre style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: '400px', overflow: 'auto'}}>{error}</pre>
                         </>
                     )}
@@ -203,7 +203,7 @@ export const AppSetGeneratedAppsDiff = (props: AppSetGeneratedAppsDiffProps) => 
                     onTabSelected={setResultTab}
                     tabs={[
                         {
-                            title: 'Live apps',
+                            title: 'LIVE APPS',
                             key: 'current',
                             content:
                                 currentApps.length === 0 ? (
@@ -219,7 +219,7 @@ export const AppSetGeneratedAppsDiff = (props: AppSetGeneratedAppsDiffProps) => 
                                 )
                         },
                         {
-                            title: 'Diff',
+                            title: 'DIFF',
                             key: 'diff',
                             content:
                                 diffStates && diffStates.length > 0 ? (
@@ -231,7 +231,7 @@ export const AppSetGeneratedAppsDiff = (props: AppSetGeneratedAppsDiffProps) => 
                                 )
                         },
                         {
-                            title: 'Desired apps',
+                            title: 'DESIRED APPS',
                             key: 'preview',
                             content:
                                 generated.length === 0 ? (

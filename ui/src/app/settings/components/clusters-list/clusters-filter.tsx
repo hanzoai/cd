@@ -71,7 +71,7 @@ const getStatusIcon = (status: string) => {
 
 const StatusFilter = (props: ClustersFilterProps) => (
     <Filter
-        label='Connection status'
+        label='CONNECTION STATUS'
         selected={props.pref.statusFilter}
         setSelected={s => props.onChange({...props.pref, statusFilter: s})}
         options={getFilterOptions(
@@ -96,7 +96,7 @@ const CredentialFilter = React.memo((props: ClustersFilterProps) => {
 
     return (
         <Filter
-            label='Credential type'
+            label='CREDENTIAL TYPE'
             selected={props.pref.credentialFilter}
             setSelected={s => props.onChange({...props.pref, credentialFilter: s})}
             options={credentialOptions}

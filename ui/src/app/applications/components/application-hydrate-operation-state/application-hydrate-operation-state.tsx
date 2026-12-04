@@ -15,11 +15,11 @@ interface Props {
 
 export const ApplicationHydrateOperationState: React.FunctionComponent<Props> = ({hydrateOperationState}) => {
     const operationAttributes = [
-        {title: 'Phase', value: hydrateOperationState.phase},
-        ...(hydrateOperationState.message ? [{title: 'Message', value: hydrateOperationState.message}] : []),
-        {title: 'Started at', value: <Timestamp date={hydrateOperationState.startedAt} />},
+        {title: 'PHASE', value: hydrateOperationState.phase},
+        ...(hydrateOperationState.message ? [{title: 'MESSAGE', value: hydrateOperationState.message}] : []),
+        {title: 'STARTED AT', value: <Timestamp date={hydrateOperationState.startedAt} />},
         {
-            title: 'Duration',
+            title: 'DURATION',
             value: (
                 <Ticker>
                     {time => (
@@ -36,11 +36,11 @@ export const ApplicationHydrateOperationState: React.FunctionComponent<Props> = 
     ];
 
     if (hydrateOperationState.finishedAt && hydrateOperationState.phase !== 'Hydrating') {
-        operationAttributes.push({title: 'Finished at', value: <Timestamp date={hydrateOperationState.finishedAt} />});
+        operationAttributes.push({title: 'FINISHED AT', value: <Timestamp date={hydrateOperationState.finishedAt} />});
     }
     if (hydrateOperationState.drySHA) {
         operationAttributes.push({
-            title: 'Dry revision',
+            title: 'DRY REVISION',
             value: (
                 <div>
                     <Revision repoUrl={hydrateOperationState.sourceHydrator.drySource.repoURL} revision={hydrateOperationState.drySHA} />
@@ -50,7 +50,7 @@ export const ApplicationHydrateOperationState: React.FunctionComponent<Props> = 
     }
     if (hydrateOperationState.finishedAt && hydrateOperationState.hydratedSHA) {
         operationAttributes.push({
-            title: 'Hydrated revision',
+            title: 'HYDRATED REVISION',
             value: (
                 <div>
                     <Revision repoUrl={getHydratorSyncSourceRepoURL(hydrateOperationState.sourceHydrator)} revision={hydrateOperationState.hydratedSHA} />

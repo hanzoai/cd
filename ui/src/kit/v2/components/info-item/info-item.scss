@@ -28,13 +28,13 @@
     &--colored {
         background-color: $sherbert;
         border: 1px solid $sherbert;
-        color: $space;
+        color: white;
     }
 
     &--dark#{&}--colored {
         background-color: $spray-tan;
-        border: 1px solid $silver-lining;
-        color: $shine;
+        border: 1px solid $sherbert;
+        color: white;
     }
 
     &--canary {
@@ -46,7 +46,7 @@
     &--bluegreen {
         background-color: $sea;
         border: 1px solid $sea;
-        color: $space;
+        color: white;
     }
 
     &--monospace {

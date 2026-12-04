@@ -82,9 +82,9 @@ export const UserInfoComponent = ({userInfo}: {userInfo: UserInfo}) => {
 
     return (
         <Page
-            title='User info'
+            title='User Info'
             toolbar={{
-                breadcrumbs: [{title: 'User info'}],
+                breadcrumbs: [{title: 'User Info'}],
                 tools: <AuthOption />,
                 actionMenu: isPasswordChangeAvailable
                     ? {

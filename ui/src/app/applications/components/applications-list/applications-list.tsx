@@ -267,12 +267,10 @@ const ApplicationsToolbar: React.FC<ApplicationsToolbarProps> = ({applications, 
     return (
         <React.Fragment key='app-list-tools'>
             <ApplicationsListSearchBar content={query.get('search')} apps={applications} ctx={ctx} />
-            <Tooltip content='Health bar'>
+            <Tooltip content='Toggle Health Status Bar'>
                 <button
-                    type='button'
-                    aria-label='Health bar'
-                    aria-pressed={!!healthBarPrefs.showHealthStatusBar}
-                    className={`applications-list__accordion ${healthBarPrefs.showHealthStatusBar ? 'selected' : ''}`}
+                    className={`applications-list__accordion kit-button kit-button--base${healthBarPrefs.showHealthStatusBar ? '-o' : ''}`}
+                    style={{border: 'none'}}
                     onClick={() => {
                         const showHealthStatusBar = !healthBarPrefs.showHealthStatusBar;
                         services.viewPreferences.updatePreferences({
@@ -344,11 +342,11 @@ export const ApplicationsList = (props: RouteComponentProps<any>) => {
     function getPageTitle(view: string) {
         switch (view) {
             case List:
-                return 'Applications list';
+                return 'Applications List';
             case Tiles:
-                return 'Applications tiles';
+                return 'Applications Tiles';
             case Summary:
-                return 'Applications summary';
+                return 'Applications Summary';
         }
         return '';
     }
@@ -412,18 +410,18 @@ export const ApplicationsList = (props: RouteComponentProps<any>) => {
                                                             actionMenu: {
                                                                 items: [
                                                                     {
-                                                                        title: 'New app',
+                                                                        title: 'New App',
                                                                         iconClassName: 'fa fa-plus',
                                                                         qeId: 'applications-list-button-new-app',
                                                                         action: () => ctx.navigation.goto('.', {new: '{}'}, {replace: true})
                                                                     },
                                                                     {
-                                                                        title: 'Sync apps',
+                                                                        title: 'Sync Apps',
                                                                         iconClassName: 'fa fa-sync',
                                                                         action: () => ctx.navigation.goto('.', {syncApps: true}, {replace: true})
                                                                     },
                                                                     {
-                                                                        title: 'Refresh apps',
+                                                                        title: 'Refresh Apps',
                                                                         iconClassName: 'fa fa-redo',
                                                                         action: () => ctx.navigation.goto('.', {refreshApps: true}, {replace: true})
                                                                     }
@@ -434,12 +432,13 @@ export const ApplicationsList = (props: RouteComponentProps<any>) => {
                                                     <div className='applications-list'>
                                                         {apps.length === 0 && pref.projectsFilter?.length === 0 && (pref.labelsFilter || []).length === 0 ? (
                                                             <EmptyState icon='kit-icon-application'>
-                                                                <h4>No applications you can access</h4>
+                                                                <h4>No applications available to you just yet</h4>
+                                                                <h5>Create new application to start managing resources in your cluster</h5>
                                                                 <button
                                                                     qe-id='applications-list-button-create-application'
-                                                                    className='kit-button kit-button--base-o'
+                                                                    className='kit-button kit-button--base'
                                                                     onClick={() => ctx.navigation.goto('.', {new: JSON.stringify({})}, {replace: true})}>
-                                                                    New application
+                                                                    Create application
                                                                 </button>
                                                             </EmptyState>
                                                         ) : (

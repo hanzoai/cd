@@ -18,6 +18,7 @@
 
         &:not(.kit-label-placeholder) {
             font-size: 13px;
+            text-transform: uppercase;
 
             & + .kit-field,
             & + .kit-textarea {
@@ -205,7 +206,7 @@
         }
 
         &:checked + span {
-            color: var(--hz-on-ink);
+            color: #fff;
             background-color: $kit-color-teal-6;
             border: 0;
 
@@ -312,7 +313,7 @@
         }
 
         &:checked + span {
-            background-color: var(--hz-dim);
+            background-color: lighten($kit-color-teal-5, 30);
 
             &::before {
                 left: 16px;

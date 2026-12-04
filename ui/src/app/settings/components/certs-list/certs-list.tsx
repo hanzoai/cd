@@ -235,15 +235,15 @@ export const CertsList = ({match, location}: RouteComponentProps) => {
                                                         <div className='row'>
                                                             <IconColumn />
                                                             <div className='columns small-3 sortable' onClick={() => requestSort('serverName')}>
-                                                                Server name
+                                                                SERVER NAME
                                                                 {sortIcon('serverName')}
                                                             </div>
                                                             <div className='columns small-3 sortable' onClick={() => requestSort('certType')}>
-                                                                Cert type
+                                                                CERT TYPE
                                                                 {sortIcon('certType')}
                                                             </div>
                                                             <div className='columns small-5 sortable' onClick={() => requestSort('certInfo')}>
-                                                                Cert info
+                                                                CERT INFO
                                                                 {sortIcon('certInfo')}
                                                             </div>
                                                         </div>
@@ -323,7 +323,7 @@ export const CertsList = ({match, location}: RouteComponentProps) => {
                     {formApiTLS => (
                         <form onSubmit={formApiTLS.submitForm} role='form' className='certs-list width-control' encType='multipart/form-data'>
                             <div className='white-box'>
-                                <p>Create TLS repository certificate</p>
+                                <p>CREATE TLS REPOSITORY CERTIFICATE</p>
                                 <div className='kit-form-row'>
                                     <FormField formApi={formApiTLS} label='Repository Server Name' field='serverName' component={Text} />
                                 </div>
@@ -360,7 +360,7 @@ export const CertsList = ({match, location}: RouteComponentProps) => {
                     {formApiSSH => (
                         <form onSubmit={formApiSSH.submitForm} role='form' className='certs-list width-control' encType='multipart/form-data'>
                             <div className='white-box'>
-                                <p>Create SSH known host entries</p>
+                                <p>CREATE SSH KNOWN HOST ENTRIES</p>
                                 <p>
                                     Paste SSH known hosts data in the text area below, one entry per line. You can use output from <code>ssh-keyscan</code> or the contents on
                                     <code>ssh_known_hosts</code> file verbatim. Lines starting with <code>#</code> will be treated as comments and ignored.

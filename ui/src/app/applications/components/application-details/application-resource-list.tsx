@@ -51,19 +51,19 @@ export const ApplicationResourceParentRef = (props: ApplicationResourceParentRef
 
     return (
         <EditablePanel
-            title='Parent node'
+            title='PARENT NODE'
             values={firstParentNode}
             items={[
                 {
-                    title: 'Kind',
+                    title: 'KIND',
                     view: firstParentNode.kind
                 },
                 {
-                    title: 'Name',
+                    title: 'NAME',
                     view: firstParentNode.name
                 },
                 {
-                    title: 'Namespace',
+                    title: 'NAMESPACE',
                     view: firstParentNode.namespace
                 }
             ]}
@@ -168,23 +168,23 @@ export const ApplicationResourceList = (props: ApplicationResourceListProps) => 
                         <div className='row'>
                             <div className='columns small-1 xxxlarge-1 application-resource-list__icon-column' />
                             <div className='columns small-2 xxxlarge-2' onClick={() => handleSort('name')} style={{cursor: 'pointer'}}>
-                                Name {getSortArrow('name')}
+                                NAME {getSortArrow('name')}
                             </div>
                             <div className='columns small-1 xxxlarge-1' onClick={() => handleSort('group-kind')} style={{cursor: 'pointer'}}>
-                                Group/kind {getSortArrow('group-kind')}
+                                GROUP/KIND {getSortArrow('group-kind')}
                             </div>
                             <div className='columns small-1 xxxlarge-1' onClick={() => handleSort('syncOrder')} style={{cursor: 'pointer'}}>
-                                Sync order {getSortArrow('syncOrder')}
+                                SYNC ORDER {getSortArrow('syncOrder')}
                             </div>
                             <div className='columns small-2 xxxlarge-1' onClick={() => handleSort('namespace')} style={{cursor: 'pointer'}}>
-                                Namespace {getSortArrow('namespace')}
+                                NAMESPACE {getSortArrow('namespace')}
                             </div>
-                            {isSameKind && props.resources[0].kind === 'ReplicaSet' && <div className='columns small-1 xxxlarge-1'>Revision</div>}
+                            {isSameKind && props.resources[0].kind === 'ReplicaSet' && <div className='columns small-1 xxxlarge-1'>REVISION</div>}
                             <div className='columns small-2 xxxlarge-2' onClick={() => handleSort('createdAt')} style={{cursor: 'pointer'}}>
-                                Created at {getSortArrow('createdAt')}
+                                CREATED AT {getSortArrow('createdAt')}
                             </div>
                             <div className='columns small-2 xxxlarge-1' onClick={() => handleSort('status')} style={{cursor: 'pointer'}}>
-                                Status {getSortArrow('status')}
+                                STATUS {getSortArrow('status')}
                             </div>
                         </div>
                     </div>

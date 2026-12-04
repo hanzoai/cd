@@ -1,4 +1,0 @@
-#!/bin/bash
-
-echo "Fetching the version of Hanzo CD..."
-cd version --short --client

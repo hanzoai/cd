@@ -13,7 +13,7 @@ interface ProjectRoleGroupsProps {
 
 export const ProjectRoleGroupsEdit = (props: ProjectRoleGroupsProps) => (
     <>
-        <p>Groups</p>
+        <p>GROUPS</p>
         <div>OIDC group names to bind to this role</div>
         {
             <div className='kit-table-list'>

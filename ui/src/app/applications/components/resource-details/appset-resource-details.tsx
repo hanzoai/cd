@@ -28,20 +28,20 @@ export const AppSetResourceDetails = (props: AppSetResourceDetailsProps) => {
     const getTabs = (): Tab[] => {
         const tabs: Tab[] = [
             {
-                title: 'Summary',
+                title: 'SUMMARY',
                 key: 'summary',
                 content: (
                     <div className='applicationset-summary'>
                         <div className='white-box'>
                             <div className='white-box__details'>
                                 <p>{appSet.metadata.name.toLocaleUpperCase()}</p>
-                                <SummaryItem title='Namespace'>{appSet.metadata.namespace}</SummaryItem>
-                                <SummaryItem title='Created at'>{appSet.metadata.creationTimestamp && <Timestamp date={appSet.metadata.creationTimestamp} />}</SummaryItem>
-                                <SummaryItem title='Health'>
+                                <SummaryItem title='NAMESPACE'>{appSet.metadata.namespace}</SummaryItem>
+                                <SummaryItem title='CREATED AT'>{appSet.metadata.creationTimestamp && <Timestamp date={appSet.metadata.creationTimestamp} />}</SummaryItem>
+                                <SummaryItem title='HEALTH'>
                                     <HealthStatusIcon state={{status: healthStatus, message: ''}} /> {healthStatus}
                                 </SummaryItem>
                                 {conditions.length > 0 && (
-                                    <SummaryItem title='Conditions'>
+                                    <SummaryItem title='CONDITIONS'>
                                         <a onClick={() => appContext.navigation.goto('.', {conditions: 'true'}, {replace: true})}>
                                             {conditionCounts.error > 0 && (
                                                 <span>
@@ -63,14 +63,14 @@ export const AppSetResourceDetails = (props: AppSetResourceDetailsProps) => {
                                         </a>
                                     </SummaryItem>
                                 )}
-                                <SummaryItem title='Labels'>
+                                <SummaryItem title='LABELS'>
                                     {Object.keys(appSet.metadata.labels || {}).length > 0
                                         ? Object.entries(appSet.metadata.labels)
                                               .map(([k, v]) => `${k}=${v}`)
                                               .join(' ')
                                         : ''}
                                 </SummaryItem>
-                                <SummaryItem title='Annotations'>
+                                <SummaryItem title='ANNOTATIONS'>
                                     {Object.keys(appSet.metadata.annotations || {}).length > 0 ? (
                                         <Expandable height={48}>
                                             {Object.entries(appSet.metadata.annotations || {})
@@ -87,9 +87,9 @@ export const AppSetResourceDetails = (props: AppSetResourceDetailsProps) => {
                         {spec?.syncPolicy && (
                             <div className='white-box'>
                                 <div className='white-box__details'>
-                                    <p>Sync policy</p>
-                                    <SummaryItem title='Applications sync'>{spec.syncPolicy.applicationsSync || 'sync (default)'}</SummaryItem>
-                                    <SummaryItem title='Preserve resources on deletion'>{spec.syncPolicy.preserveResourcesOnDeletion ? 'true' : 'false'}</SummaryItem>
+                                    <p>SYNC POLICY</p>
+                                    <SummaryItem title='APPLICATIONS SYNC'>{spec.syncPolicy.applicationsSync || 'sync (default)'}</SummaryItem>
+                                    <SummaryItem title='PRESERVE RESOURCES ON DELETION'>{spec.syncPolicy.preserveResourcesOnDeletion ? 'true' : 'false'}</SummaryItem>
                                 </div>
                             </div>
                         )}
@@ -97,12 +97,12 @@ export const AppSetResourceDetails = (props: AppSetResourceDetailsProps) => {
                 )
             },
             {
-                title: 'Manifest',
+                title: 'MANIFEST',
                 key: 'manifest',
                 content: <YamlEditor minHeight={800} input={appSet.spec} hideModeButtons={true} />
             },
             {
-                title: 'Events',
+                title: 'EVENTS',
                 key: 'event',
                 content: (
                     <div className='application-resource-events'>
@@ -115,7 +115,7 @@ export const AppSetResourceDetails = (props: AppSetResourceDetailsProps) => {
                 )
             },
             {
-                title: 'Preview',
+                title: 'PREVIEW',
                 key: 'preview',
                 content: <AppSetPreviewTab appSet={appSet} />
             }

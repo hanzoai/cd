@@ -1,93 +1,92 @@
-// Buttons are pills in sentence case: `--base` is the one primary on a surface
-// (ink fill), `--base-o` is a ghost (hairline, no fill). Everything else is a
-// variant of those two.
 .kit-button {
     cursor: pointer;
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+    display: inline-block;
     vertical-align: middle;
-    padding: 7px 14px;
-    font-family: inherit;
+    padding: 8px 18px;
     font-size: 13px;
     font-weight: 500;
     line-height: 1.4;
-    letter-spacing: 0;
     text-align: center;
-    white-space: nowrap;
-    border: 0;
-    border-radius: 9999px;
-    color: var(--hz-ink);
-    background-color: transparent;
+    border-radius: 24px;
+    color: $kit-color-teal-6;
     user-select: none;
-    transition: background-color .15s, box-shadow .15s, color .15s;
-
-    i {
-        font-size: 12px;
-    }
+    transition: background-color .2s, border .2s, color .2s;
+    text-transform: uppercase;
 
     &.disabled,
     &[disabled] {
-        color: var(--hz-faint);
+        color: $kit-color-gray-6;
         cursor: not-allowed;
 
-        &:hover,
+        &:hover {
+            color: $kit-color-gray-6;
+        }
+        
         &:focus {
-            color: var(--hz-faint);
+            color: $kit-color-gray-6;
         }
     }
 
     &:not(.disabled):not([disabled]) {
         &:hover {
-            background-color: var(--hz-tint);
+            background-color: #d1d5d9;
+        }
+
+        &:focus {
+            background-color: #d1d5d9;
         }
     }
 
-    &:focus-visible {
-        outline: 2px solid var(--hz-ring);
-        outline-offset: 2px;
-    }
-
     &--base {
-        color: var(--hz-on-ink);
-        background-color: var(--hz-ink);
+        color: $kit-color-gray-1;
+        background-color: $kit-color-gray-6;
 
         &:not(.disabled):not([disabled]) {
-            &:hover,
+            &:hover {
+                color: $kit-color-gray-1;
+                background-color: $kit-color-gray-5;
+            }
+
             &:focus {
-                color: var(--hz-on-ink);
-                background-color: var(--hz-ink-2);
+                color: $kit-color-gray-1;
+                background-color: $kit-color-gray-5;
+                border: 1px solid $kit-color-teal-5 !important;
             }
         }
 
         &.disabled,
         &[disabled] {
-            color: var(--hz-faint);
-            background-color: var(--hz-raised);
+            color: $kit-color-gray-6;
+            background-color: $kit-color-gray-4;
 
             &:hover {
-                color: var(--hz-faint);
+                color: $kit-color-gray-7;
             }
         }
     }
 
     &--link {
-        color: var(--hz-ink);
+        color: $kit-color-teal-6;
 
         &:not(.disabled):not([disabled]) {
-            &:hover,
+            &:hover {
+                background-color: $kit-color-gray-3;
+            }
+
             &:focus {
-                background-color: var(--hz-tint);
+                background-color: $kit-color-gray-3;
             }
         }
 
         &.disabled,
         &[disabled] {
-            color: var(--hz-faint);
+            color: $kit-color-gray-6;
 
-            &:hover,
+            &:hover {
+                background-color: transparent;
+            }
+
             &:focus {
                 background-color: transparent;
             }
@@ -95,27 +94,32 @@
     }
 
     &--base-o {
-        color: var(--hz-ink);
-        background-color: transparent;
-        box-shadow: inset 0 0 0 1px var(--hz-line);
+        color: $kit-color-teal-6;
+        box-shadow: inset 0 0 0 1px $kit-color-teal-5;
 
         &:not(.disabled):not([disabled]) {
-            &:hover,
+            &:hover {
+                color: $kit-color-gray-1;
+                background-color:$kit-color-teal-6;
+            }
+
             &:focus {
-                color: var(--hz-ink);
-                background-color: var(--hz-tint);
-                box-shadow: inset 0 0 0 1px var(--hz-faint);
+                color: $kit-color-gray-1;
+                background-color:$kit-color-teal-6;
             }
         }
 
         &.disabled,
         &[disabled] {
-            color: var(--hz-faint);
-            box-shadow: inset 0 0 0 1px var(--hz-line);
+            color: $kit-color-gray-6;
+            box-shadow: inset 0 0 0 1px $kit-color-gray-4;
 
-            &:hover,
+            &:hover {
+                color: $kit-color-gray-7;
+            }
+
             &:focus {
-                color: var(--hz-faint);
+                color: $kit-color-gray-7;
             }
         }
     }
@@ -135,9 +139,9 @@
         width: 40px;
         min-width: 40px;
         font-weight: lighter;
-        color: var(--hz-ink);
+        color: $kit-color-teal-6;
         background-color: transparent;
-        box-shadow: inset 0 0 0 1px var(--hz-line);
+        box-shadow: inset 0 0 0 1px rgba($kit-color-teal-6, .4);
 
         & > i {
             line-height: 40px;
@@ -167,9 +171,11 @@
     }
 
     &--sm {
-        padding: 0 12px;
+        min-width: 60px;
+        padding: 0 14px;
         font-size: 12px;
-        line-height: 26px;
+        line-height: 28px;
+        border-radius: 18px;
     }
 
     &--radius {
@@ -177,23 +183,29 @@
         height: 56px;
         min-width: 0;
         padding: 0;
-        color: var(--hz-on-ink);
+        color: #fff;
         line-height: 56px;
         margin: 0 0 4px;
         font-size: 20px;
         box-shadow: 0 2px 3px rgba(0,0,0,.3);
-        background-color: var(--hz-ink);
+        background-color: $kit-color-teal-5;
         border-radius: 50%;
 
-        &:hover,
+        &:hover {
+            background: lighten($kit-color-teal-5, 10) !important;
+        }
+
         &:focus {
-            background: var(--hz-ink-2) !important;
+            background: lighten($kit-color-teal-5, 10) !important;
         }
 
         &:not(.disabled) {
-            &:hover,
+            &:hover {
+                color: #fff;
+            }
+
             &:focus {
-                color: var(--hz-on-ink);
+                color: #fff;
             }
         }
 
@@ -207,7 +219,7 @@
         width: 40px;
         height: 40px;
         border-radius: 50%;
-        border: 1px solid var(--hz-line);
+        border: 1px solid rgba($kit-color-teal-6, .5);
         padding: 0;
         font-size: 20px;
 
@@ -223,13 +235,17 @@
     }
 
     &--special {
-        color: var(--hz-on-ink);
-        background: var(--hz-ink);
+        color: #fff;
+        background: $kit-color-teal-7;
         &:not(.disabled) {
-            &:hover,
+            &:hover {
+                color: #fff;
+                background: $kit-color-teal-6 !important;
+            }
+
             &:focus {
-                color: var(--hz-on-ink);
-                background: var(--hz-ink-2) !important;
+                color: #fff;
+                background: $kit-color-teal-6 !important;
             }
         }
     }

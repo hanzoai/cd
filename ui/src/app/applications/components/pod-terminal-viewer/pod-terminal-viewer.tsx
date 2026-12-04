@@ -232,12 +232,12 @@ export const PodTerminalViewer: React.FC<PodTerminalViewerProps> = ({
     const containerGroups = [
         {
             offset: 0,
-            title: 'Containers',
+            title: 'CONTAINERS',
             containers: podState.spec.containers || []
         },
         {
             offset: (podState.spec.containers || []).length,
-            title: 'Init containers',
+            title: 'INIT CONTAINERS',
             containers: podState.spec.initContainers || []
         }
     ];

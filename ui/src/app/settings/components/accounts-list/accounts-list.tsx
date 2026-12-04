@@ -101,15 +101,15 @@ export const AccountsList = () => {
                                                 <div className='kit-table-list__head'>
                                                     <div className='row'>
                                                         <div className='columns small-3 sortable' onClick={() => requestSort('name')}>
-                                                            Name
+                                                            NAME
                                                             {sortIcon('name')}
                                                         </div>
                                                         <div className='columns small-3 sortable' onClick={() => requestSort('enabled')}>
-                                                            Enabled
+                                                            ENABLED
                                                             {sortIcon('enabled')}
                                                         </div>
                                                         <div className='columns small-6 sortable' onClick={() => requestSort('capabilities')}>
-                                                            Capabilities
+                                                            CAPABILITIES
                                                             {sortIcon('capabilities')}
                                                         </div>
                                                     </div>

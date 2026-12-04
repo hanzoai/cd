@@ -4,9 +4,15 @@
 
 .top-bar {
     line-height: $top-bar-height;
-    background: var(--hz-page);
+    @include themify($themes) {
+        background: themed('background-2');
+    }
     transition: right .5s;
-    border-bottom: 1px solid var(--hz-line);
+    border-bottom: 1px solid $kit-color-gray-2;
+
+    .theme-dark & {
+        border-color: $kit-color-gray-7;
+    }
 
     &__left-side {
         padding-left: 20px;
@@ -20,9 +26,12 @@
 
     &__title {
         float: left;
-        font-weight: 400;
-        font-size: 13px;
-        color: var(--hz-dim);
+        font-weight: 500;
+        font-size: .925em;
+        @include themify($themes) {
+            color: themed('light-kit-teal-7');
+        }
+        text-transform: uppercase;
     }
 
     &__filter-item a {
@@ -40,7 +49,7 @@
                 width: 8px;
                 height: 8px;
                 border-radius: 50%;
-                background-color: var(--hz-ink);
+                background-color: #009BFF;
                 content: '';
             }
         }
@@ -51,20 +60,21 @@
         margin-left: -4px;
         height: $top-bar-height;
         font-weight: 500;
-        font-size: 14px;
-        color: var(--hz-ink);
+        font-size: .8em;
+        @include themify($themes) {
+            color: themed('text-2');
+        }
 
         a {
             display: inline-block;
-            padding: 4px 6px;
+            padding: 4px;
             line-height: 1.23;
             font-weight: 400;
-            color: var(--hz-dim);
-            border-radius: 6px;
+            color: $kit-color-teal-6;
+            border-radius: 3px;
 
             &:hover {
-                color: var(--hz-ink);
-                background-color: var(--hz-tint);
+                background-color: $kit-color-gray-2;
             }
         }
 
@@ -80,7 +90,7 @@
         margin: 0 8px;
         width: 0;
         height: 24px;
-        border-left: 1px solid var(--hz-line);
+        border-left: 1px solid $kit-color-gray-4;
         transform: rotate(24deg);
     }
 

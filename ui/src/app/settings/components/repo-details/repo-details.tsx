@@ -166,7 +166,7 @@ export const RepoDetails = (props: {item: UnifiedRepo; save?: (params: NewHTTPSR
                           await save(params);
                       }
             }
-            title={template ? 'Credential template' : 'Connected repository'}
+            title={template ? 'CREDENTIAL TEMPLATE' : 'CONNECTED REPOSITORY'}
             items={FormItems()}
         />
     );

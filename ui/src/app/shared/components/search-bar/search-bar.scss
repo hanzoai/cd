@@ -4,9 +4,10 @@
 
 .search-bar {
     &__wrapper {
+        margin-left: 15px;
         @include breakpoint(medium down) {
             flex-basis: 100%;
-            flex-grow: 1 !important;
+            margin-left: 0;
         }
         line-height: normal;
         position: relative; // Required for autocomplete dropdown positioning
@@ -29,7 +30,7 @@
             gap: 8px;
             padding: 5px 10px;
             font-size: 14px;
-            color: var(--hz-dim);
+            color: $kit-color-gray-6;
             line-height: normal;
 
             // Font-icon glyphs (e.g. `icon kit-icon-application`) inherit the global
@@ -42,44 +43,42 @@
     }
 
     &__input {
-        border: 1px solid var(--hz-line);
-        background-color: transparent;
-        border-radius: 8px;
+        @include themify($themes) {
+            background-color: themed('light-kit-gray-2');
+            border: 1px solid themed('border');
+        }
+        border-radius: 7px;
         position: relative;
         padding: 0 10px;
-        height: 32px;
+        height: 33px;
         display: flex;
         align-items: center;
-        transition: width 200ms, border-color 150ms;
+        transition: width 200ms;
         @include breakpoint(large up) {
             flex-shrink: 1;
-            width: 280px;
+            width: 300px;
         }
         i {
             font-size: 12px;
-            color: var(--hz-faint);
+            color: $kit-color-gray-6;
         }
         .keyboard-hint {
-            border: 1px solid var(--hz-line);
-            color: var(--hz-faint);
-            border-radius: 4px;
-            padding: 0 6px;
-            font-size: 11px;
-            font-weight: 500;
-            line-height: 16px;
+            border: 1px solid $kit-color-gray-5;
+            color: $kit-color-gray-7;
+            border-radius: 3px;
+            padding: 0 7px;
+            font-size: 12px;
+            font-weight: 600;
             flex-shrink: 0;
             text-align: center;
         }
-        &:hover {
-            border-color: var(--hz-faint);
-        }
         &:focus-within {
-            border-color: var(--hz-dim);
+            border: 1px solid $kit-color-teal-5;
             @include breakpoint(large up) {
-                width: 420px;
+                width: 500px;
             }
             i {
-                color: var(--hz-dim);
+                color: $kit-color-gray-7;
             }
             .keyboard-hint {
                 display: none;
@@ -87,12 +86,9 @@
         }
         .kit-field {
             border: none;
-            background: transparent;
-            font-size: 13px;
-            font-weight: 400;
-            color: var(--hz-ink);
+            font-weight: 500;
             &::placeholder {
-                color: var(--hz-faint);
+                color: $kit-color-gray-6;
             }
         }
     }
