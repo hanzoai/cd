@@ -1,6 +1,6 @@
 module github.com/hanzoai/cd/get-previous-release
 
-go 1.26.8
+go 1.27.1
 
 require (
 	github.com/stretchr/testify v1.9.0
