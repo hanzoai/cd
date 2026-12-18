@@ -2,8 +2,7 @@ package tls
 
 import (
 	"crypto"
-	"crypto/ecdsa"
-	"crypto/elliptic"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/tls"
@@ -26,11 +25,10 @@ import (
 
 const (
 	DefaultRSABits = 2048
-	// The default TLS cipher suites to provide to clients - see https://cipherlist.eu for updates
 	// Note that for TLS v1.3, cipher suites are not configurable and will be chosen automatically.
-	DefaultTLSCipherSuite = "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
-	// The default minimum TLS version to provide to clients
-	DefaultTLSMinVersion = "1.2"
+	DefaultTLSCipherSuite = ""
+	// The default minimum TLS version to provide to clients (strict PQ TLS 1.3)
+	DefaultTLSMinVersion = "1.3"
 	// The default maximum TLS version to provide to clients
 	DefaultTLSMaxVersion = "1.3"
 )
@@ -175,8 +173,12 @@ func getTLSConfigCustomizer(minVersionStr, maxVersionStr, tlsCiphersStr string) 
 	}
 
 	return func(config *tls.Config) {
+		if minVersion < tls.VersionTLS13 {
+			minVersion = tls.VersionTLS13
+		}
 		config.MinVersion = minVersion
 		config.MaxVersion = maxVersion
+		config.CurvePreferences = []tls.CurveID{tls.MLKEM1024, tls.X25519MLKEM768}
 		config.CipherSuites = cipherSuites
 	}, nil
 }
@@ -207,9 +209,9 @@ func AddTLSFlagsToCmdWithPrefix(cmd *cobra.Command, prefix string) func() (Confi
 
 func publicKey(priv any) any {
 	switch k := priv.(type) {
+	case *mldsa.PrivateKey:
+		return k.Public()
 	case *rsa.PrivateKey:
-		return &k.PublicKey
-	case *ecdsa.PrivateKey:
 		return &k.PublicKey
 	default:
 		return nil
@@ -218,6 +220,13 @@ func publicKey(priv any) any {
 
 func pemBlockForKey(priv any) *pem.Block {
 	switch k := priv.(type) {
+	case *mldsa.PrivateKey:
+		b, err := x509.MarshalPKCS8PrivateKey(k)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Unable to marshal ML-DSA private key: %v", err)
+			os.Exit(2)
+		}
+		return &pem.Block{Type: "PRIVATE KEY", Bytes: b}
 	case *rsa.PrivateKey:
 		// In Go 1.24+, MarshalPKCS1PrivateKey calls Precompute() which can panic
 		// if the key is invalid. Validate the key first.
@@ -225,13 +234,6 @@ func pemBlockForKey(priv any) *pem.Block {
 			return nil
 		}
 		return &pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(k)}
-	case *ecdsa.PrivateKey:
-		b, err := x509.MarshalECPrivateKey(k)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Unable to marshal ECDSA private key: %v", err)
-			os.Exit(2)
-		}
-		return &pem.Block{Type: "EC PRIVATE KEY", Bytes: b}
 	default:
 		return nil
 	}
@@ -244,23 +246,13 @@ func generate(opts CertOptions) ([]byte, crypto.PrivateKey, error) {
 
 	var privateKey crypto.PrivateKey
 	var err error
-	switch opts.ECDSACurve {
-	case "":
-		rsaBits := DefaultRSABits
-		if opts.RSABits != 0 {
-			rsaBits = opts.RSABits
-		}
-		privateKey, err = rsa.GenerateKey(rand.Reader, rsaBits)
-	case "P224":
-		privateKey, err = ecdsa.GenerateKey(elliptic.P224(), rand.Reader)
-	case "P256":
-		privateKey, err = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	case "P384":
-		privateKey, err = ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
-	case "P521":
-		privateKey, err = ecdsa.GenerateKey(elliptic.P521(), rand.Reader)
+	switch strings.ToUpper(strings.TrimSpace(opts.ECDSACurve)) {
+	case "", "ML-DSA-65", "MLDSA65":
+		privateKey, err = mldsa.GenerateKey(mldsa.MLDSA65())
+	case "ML-DSA-87", "MLDSA87":
+		privateKey, err = mldsa.GenerateKey(mldsa.MLDSA87())
 	default:
-		return nil, nil, fmt.Errorf("unrecognized elliptic curve: %q", opts.ECDSACurve)
+		return nil, nil, fmt.Errorf("classical elliptic curve %q is disabled; use ML-DSA-65 or ML-DSA-87", opts.ECDSACurve)
 	}
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to generate private key: %w", err)
@@ -556,7 +548,7 @@ func GenerateHealthCheckClientCert() (*tls.Certificate, error) {
 		Hosts:        []string{"cd-repo-server-healthcheck"},
 		Organization: "Hanzo CD Health Check",
 		IsCA:         true, // self-signed CA so it can be added to ClientCAs pool directly
-		ECDSACurve:   "P256",
+		ECDSACurve:   "ML-DSA-65",
 		ValidFor:     10 * 365 * 24 * time.Hour,
 		ExtKeyUsage: []x509.ExtKeyUsage{
 			x509.ExtKeyUsageClientAuth,

@@ -222,13 +222,22 @@ func TestGenerate(t *testing.T) {
 		t.Parallel()
 		opts := CertOptions{Hosts: []string{"localhost"}, Organization: "Acme", ECDSACurve: "Curve?", ValidFrom: time.Now(), ValidFor: 10 * time.Hour}
 		_, _, err := generate(opts)
-		assert.ErrorContains(t, err, "unrecognized elliptic curve")
+		assert.ErrorContains(t, err, "disabled")
 	})
 
 	for _, curve := range []string{"P224", "P256", "P384", "P521"} {
-		t.Run("Create certificate with curve "+curve, func(t *testing.T) {
+		t.Run("Reject classical ECDSA curve "+curve, func(t *testing.T) {
 			t.Parallel()
 			opts := CertOptions{Hosts: []string{"localhost"}, Organization: "Acme", ECDSACurve: curve}
+			_, _, err := generate(opts)
+			require.Error(t, err)
+		})
+	}
+
+	for _, alg := range []string{"ML-DSA-65", "ML-DSA-87"} {
+		t.Run("Create certificate with PQ algorithm "+alg, func(t *testing.T) {
+			t.Parallel()
+			opts := CertOptions{Hosts: []string{"localhost"}, Organization: "Acme", ECDSACurve: alg}
 			_, _, err := generate(opts)
 			require.NoError(t, err)
 		})
@@ -332,8 +341,8 @@ func TestGetTLSConfigCustomizer(t *testing.T) {
 		assert.NotNil(t, cfunc)
 		config := tls.Config{}
 		cfunc(&config)
-		assert.Equal(t, config.MinVersion, uint16(tls.VersionTLS12))
-		assert.Equal(t, config.MaxVersion, uint16(tls.VersionTLS13))
+		assert.Equal(t, uint16(tls.VersionTLS13), config.MinVersion)
+		assert.Equal(t, uint16(tls.VersionTLS13), config.MaxVersion)
 	})
 
 	t.Run("Valid TLS customization - No cipher customization for TLSv1.3 only with default ciphers", func(t *testing.T) {
@@ -726,8 +735,8 @@ func TestEncodeX509KeyPair_InvalidRSAKey(t *testing.T) {
 		certPEM, keyPEM := EncodeX509KeyPair(*validCert)
 		assert.NotEmpty(t, certPEM)
 		assert.NotEmpty(t, keyPEM)
-		assert.Contains(t, string(keyPEM), "-----BEGIN RSA PRIVATE KEY-----")
-		assert.Contains(t, string(keyPEM), "-----END RSA PRIVATE KEY-----")
+		assert.Contains(t, string(keyPEM), "-----BEGIN PRIVATE KEY-----")
+		assert.Contains(t, string(keyPEM), "-----END PRIVATE KEY-----")
 	})
 }
 
