@@ -865,10 +865,7 @@ func TestGetClaims(t *testing.T) {
 			// create new JWT and store it on the context to simulate an incoming request
 			testDataCopy.claims["iss"] = oidcURL
 			testDataCopy.expectedClaims["iss"] = oidcURL
-			token := jwt.NewWithClaims(jwt.SigningMethodRS512, testDataCopy.claims)
-			key, err := jwt.ParseRSAPrivateKeyFromPEM(testutil.PrivateKey)
-			require.NoError(t, err)
-			tokenString, err := token.SignedString(key)
+			tokenString, err := testutil.SignIDToken(testDataCopy.claims)
 			require.NoError(t, err)
 			ctx = metadata.NewIncomingContext(t.Context(), metadata.Pairs(apiclient.MetaDataTokenKey, tokenString))
 
@@ -926,16 +923,13 @@ clientSecret: $oidc.clientSecret`, oidcServer.URL)
 	require.NoError(t, cd.ssoClientApp.SetValueInEncryptedCache(t.Context(),
 		fmt.Sprintf("%s_%s_%s", oidc.OidcTokenCachePrefix, sub, sid), cacheJSON, time.Minute))
 
-	expired := jwt.NewWithClaims(jwt.SigningMethodRS512, jwt.MapClaims{
+	tokenString, err := testutil.SignIDToken(jwt.MapClaims{
 		"iss": oidcServer.URL,
 		"aud": "test-client-id",
 		"sub": sub,
 		"sid": sid,
 		"exp": jwt.NewNumericDate(time.Now().Add(-time.Minute)),
 	})
-	key, err := jwt.ParseRSAPrivateKeyFromPEM(testutil.PrivateKey)
-	require.NoError(t, err)
-	tokenString, err := expired.SignedString(key)
 	require.NoError(t, err)
 
 	ctx := metadata.NewIncomingContext(t.Context(), metadata.Pairs(apiclient.MetaDataTokenKey, tokenString))
@@ -1090,18 +1084,7 @@ func TestAuthenticate_3rd_party_JWTs(t *testing.T) {
 				testDataCopy.claims.Issuer = oidcURL
 			}
 
-			// go-oidc explicitly requires the use of an asymmetric signature algorithm.
-			// We use the respective signature algorithm based on the mock provider implementation.
-			var signingMethod jwt.SigningMethod
-			if testDataCopy.useDex {
-				signingMethod = jwt.SigningMethodRS256
-			} else {
-				signingMethod = jwt.SigningMethodRS512
-			}
-			key, err := jwt.ParseRSAPrivateKeyFromPEM(testutil.PrivateKey)
-			require.NoError(t, err)
-			token := jwt.NewWithClaims(signingMethod, testDataCopy.claims)
-			tokenString, err := token.SignedString(key)
+			tokenString, err := testutil.SignIDToken(testDataCopy.claims)
 			require.NoError(t, err)
 			ctx = metadata.NewIncomingContext(t.Context(), metadata.Pairs(apiclient.MetaDataTokenKey, tokenString))
 

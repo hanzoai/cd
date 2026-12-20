@@ -2,19 +2,21 @@ package test
 
 import (
 	"context"
+	"crypto/mldsa"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"sync"
 	"testing"
 	"time"
 
 	log "github.com/sirupsen/logrus"
 
-	"github.com/go-jose/go-jose/v4"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/require"
+	"hanzo.ai/authz"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -132,7 +134,7 @@ func dexMockHandler(t *testing.T, url string) func(http.ResponseWriter, *http.Re
   "grant_types_supported": ["authorization_code"],
   "response_types_supported": ["code"],
   "subject_types_supported": ["public"],
-  "id_token_signing_alg_values_supported": ["RS512"],
+  "id_token_signing_alg_values_supported": ["ML-DSA-65"],
   "code_challenge_methods_supported": ["S256", "plain"],
   "scopes_supported": ["openid"],
   "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"],
@@ -140,17 +142,7 @@ func dexMockHandler(t *testing.T, url string) func(http.ResponseWriter, *http.Re
 }`, url)
 			require.NoError(t, err)
 		case "/v1/dex/keys":
-			pubKey, err := jwt.ParseRSAPublicKeyFromPEM(Cert)
-			require.NoError(t, err)
-			jwks := jose.JSONWebKeySet{
-				Keys: []jose.JSONWebKey{
-					{
-						Key:   pubKey,
-						KeyID: TestKeyID,
-					},
-				},
-			}
-			out, err := json.Marshal(jwks)
+			out, err := json.Marshal(map[string]any{"keys": []authz.JWK{authz.PublicJWK(TestKeyID, issuerKey().PublicKey())}})
 			require.NoError(t, err)
 			_, err = w.Write(out)
 			require.NoError(t, err)
@@ -188,7 +180,7 @@ func oidcMockHandler(t *testing.T, url string, tokenRequestPreHandler func(r *ht
   "grant_types_supported": ["authorization_code"],
   "response_types_supported": ["code"],
   "subject_types_supported": ["public"],
-  "id_token_signing_alg_values_supported": ["RS512"],
+  "id_token_signing_alg_values_supported": ["ML-DSA-65"],
   "code_challenge_methods_supported": ["S256", "plain"],
   "scopes_supported": ["openid"],
   "token_endpoint_auth_methods_supported": ["client_secret_basic", "client_secret_post"],
@@ -206,17 +198,7 @@ func oidcMockHandler(t *testing.T, url string, tokenRequestPreHandler func(r *ht
 
 			require.NoError(t, err)
 		case "/keys":
-			pubKey, err := jwt.ParseRSAPublicKeyFromPEM(Cert)
-			require.NoError(t, err)
-			jwks := jose.JSONWebKeySet{
-				Keys: []jose.JSONWebKey{
-					{
-						Key:   pubKey,
-						KeyID: TestKeyID,
-					},
-				},
-			}
-			out, err := json.Marshal(jwks)
+			out, err := json.Marshal(map[string]any{"keys": []authz.JWK{authz.PublicJWK(TestKeyID, issuerKey().PublicKey())}})
 			require.NoError(t, err)
 			_, err = w.Write(out)
 			require.NoError(t, err)
@@ -277,9 +259,9 @@ func mockTokenEndpointResponse(issuer string) (TokenResponse, error) {
 	}, err
 }
 
-// Helper function to generate a JWT token
+// generateJWTToken signs an ID token for the issuer with the key it publishes.
 func generateJWTToken(issuer string) (string, error) {
-	token := jwt.NewWithClaims(jwt.SigningMethodRS512, jwt.MapClaims{
+	return SignIDToken(jwt.MapClaims{
 		"sub":  "1234567890",
 		"aud":  "test-client-id",
 		"name": "John Doe",
@@ -287,16 +269,35 @@ func generateJWTToken(issuer string) (string, error) {
 		"iss":  issuer,
 		"exp":  time.Now().Add(time.Hour).Unix(), // Set the expiration time
 	})
+}
+
+var (
+	issuerKey   = sync.OnceValue(mustGenerateKey)
+	unpublished = sync.OnceValue(mustGenerateKey)
+)
+
+func mustGenerateKey() *mldsa.PrivateKey {
+	sk, err := authz.GenerateKey()
+	if err != nil {
+		panic(err)
+	}
+	return sk
+}
+
+func sign(sk *mldsa.PrivateKey, claims jwt.Claims) (string, error) {
+	token := jwt.NewWithClaims(authz.SigningMethodMLDSA65, claims)
 	token.Header["kid"] = TestKeyID
-	key, err := jwt.ParseRSAPrivateKeyFromPEM(PrivateKey)
-	if err != nil {
-		return "", fmt.Errorf("failed to parse RSA private key: %w", err)
-	}
-	tokenString, err := token.SignedString(key)
-	if err != nil {
-		return "", err
-	}
-	return tokenString, nil
+	return token.SignedString(sk)
+}
+
+// SignIDToken signs claims with the ML-DSA-65 key the test issuers publish.
+func SignIDToken(claims jwt.Claims) (string, error) {
+	return sign(issuerKey(), claims)
+}
+
+// SignIDTokenUnpublished signs claims with an ML-DSA-65 key no test issuer publishes.
+func SignIDTokenUnpublished(claims jwt.Claims) (string, error) {
+	return sign(unpublished(), claims)
 }
 
 type LogHook struct {

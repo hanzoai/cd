@@ -26,9 +26,8 @@ const (
 	maxJWKSBytes = 1 << 20
 )
 
-// signingAlgs are the JOSE algs a provider's tokens may carry: ML-DSA-65, the signature Hanzo IAM issues, and
-// the classical algorithms of tokens signed before issuance moved to it.
-var signingAlgs = []string{authz.AlgMLDSA65, "RS256", "RS512", "ES256", "ES384", "ES512"}
+// signingAlgs are the JOSE algs a provider's tokens may carry: ML-DSA-65, the signature Hanzo IAM issues.
+var signingAlgs = []string{authz.AlgMLDSA65}
 
 // keySet is the go-oidc KeySet of one issuer: it holds the keys the issuer publishes at its jwks_uri and
 // checks a token's signature, kid, algorithm and issuer with hanzo.ai/authz.

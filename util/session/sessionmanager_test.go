@@ -60,17 +60,17 @@ func getKubeClient(t *testing.T, pass string, enabled bool, capabilities ...sett
 	}
 
 	return fake.NewClientset(&corev1.ConfigMap{
-		Name:      "cd-cm",
+		Name:      "hanzocd-cm",
 		Namespace: "cd",
 		Labels: map[string]string{
-			"app.kubernetes.io/part-of": "cd",
+			"app.kubernetes.io/part-of": "hanzocd",
 		},
 		Data: map[string]string{
 			"admin":         strings.Join(capabilitiesStr, ","),
 			"admin.enabled": strconv.FormatBool(enabled),
 		},
 	}, &corev1.Secret{
-		Name:      "cd-secret",
+		Name:      "hanzocd-secret",
 		Namespace: "cd",
 		Data: map[string][]byte{
 			"admin.password":   []byte(bcrypt),
@@ -716,14 +716,14 @@ func getKubeClientWithConfig(config map[string]string, secretConfig map[string][
 	maps.Copy(mergedSecretConfig, secretConfig)
 
 	return fake.NewClientset(&corev1.ConfigMap{
-		Name:      "cd-cm",
+		Name:      "hanzocd-cm",
 		Namespace: "cd",
 		Labels: map[string]string{
-			"app.kubernetes.io/part-of": "cd",
+			"app.kubernetes.io/part-of": "hanzocd",
 		},
 		Data: config,
 	}, &corev1.Secret{
-		Name:      "cd-secret",
+		Name:      "hanzocd-secret",
 		Namespace: "cd",
 		Data:      mergedSecretConfig,
 	})
@@ -755,10 +755,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"test-client"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -787,10 +784,7 @@ rootCA: |
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"test-client"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -824,10 +818,7 @@ rootCA: |
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"test-client"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = dexTestServer.URL + "/v1/dex"
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -859,10 +850,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"test-client"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -894,10 +882,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"test-client"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = dexTestServer.URL + "/v1/dex"
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -930,10 +915,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"test-client"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -959,10 +941,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"test-client"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -996,10 +975,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1032,10 +1008,7 @@ skipAudienceCheckWhenTokenHasNoAudience: true`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1068,10 +1041,7 @@ skipAudienceCheckWhenTokenHasNoAudience: false`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1104,10 +1074,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"xxx"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1141,10 +1108,7 @@ allowedAudiences:
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"something"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1178,10 +1142,7 @@ allowedAudiences:
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"something"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1214,10 +1175,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"something"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1251,10 +1209,7 @@ allowedAudiences: []`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"something"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1289,10 +1244,7 @@ allowedAudiences: ["aud-a", "aud-b"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"aud-b"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1324,10 +1276,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 
 		claims := jwt.RegisteredClaims{Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey2)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDTokenUnpublished(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1369,10 +1318,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"xxx"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = oidcTestServer.URL
 		claims.ID = tokenID
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1413,10 +1359,7 @@ requestedScopes: ["oidc"]`, oidcTestServer.URL),
 		claims := jwt.RegisteredClaims{Audience: jwt.ClaimStrings{"argo-cd-cli"}, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		claims.Issuer = dexTestServer.URL + "/v1/dex"
 		claims.ID = tokenID
-		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-		require.NoError(t, err)
-		tokenString, err := token.SignedString(key)
+		tokenString, err := utiltest.SignIDToken(claims)
 		require.NoError(t, err)
 
 		_, _, err = mgr.VerifyToken(t.Context(), tokenString)
@@ -1503,10 +1446,7 @@ func TestSessionManager_VerifyToken_DexTokenRevokedByAccessTokenHash(t *testing.
 		"at_hash": accessTokenHash,
 		// Deliberately no "jti" claim
 	}
-	token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
-	key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
-	require.NoError(t, err)
-	tokenString, err := token.SignedString(key)
+	tokenString, err := utiltest.SignIDToken(claims)
 	require.NoError(t, err)
 
 	_, _, err = mgr.VerifyToken(t.Context(), tokenString)

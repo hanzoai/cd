@@ -2,6 +2,9 @@ package oidc
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/ed25519"
+	"crypto/elliptic"
 	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/rsa"
@@ -176,30 +179,58 @@ func TestUnusableAKPEntriesDoNotDenyTheSet(t *testing.T) {
 	}
 }
 
-func TestClassicalTokensBesideAKPKey(t *testing.T) {
+func TestClassicalTokensAndKeysAreRefused(t *testing.T) {
 	sk := newMLDSAKey(t)
 	rk, err := rsa.GenerateKey(rand.Reader, 2048)
 	require.NoError(t, err)
+	ek, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	require.NoError(t, err)
+	_, edk, err := ed25519.GenerateKey(rand.Reader)
+	require.NoError(t, err)
 	srv := newIAMServer(t,
 		map[string]any{"kty": "RSA", "alg": "RS256", "use": "sig", "kid": "rs1", "n": b64.EncodeToString(rk.N.Bytes()), "e": "AQAB"},
+		map[string]any{"kty": "EC", "alg": "ES256", "use": "sig", "kid": "es1", "crv": "P-256",
+			"x": b64.EncodeToString(ek.X.FillBytes(make([]byte, 32))), "y": b64.EncodeToString(ek.Y.FillBytes(make([]byte, 32)))},
+		map[string]any{"kty": "OKP", "alg": "EdDSA", "use": "sig", "kid": "ed1", "crv": "Ed25519",
+			"x": b64.EncodeToString(edk.Public().(ed25519.PublicKey))},
 		authz.PublicJWK("pq1", sk.PublicKey()),
 	)
 	p := srv.provider()
+	verify := func(token string) error {
+		_, err := p.verify(context.Background(), "hanzo-cd", token, false)
+		return err
+	}
 
-	rs := jwt.NewWithClaims(jwt.SigningMethodRS256, idClaims(srv.URL))
-	rs.Header["kid"] = "rs1"
-	signed, err := rs.SignedString(rk)
-	require.NoError(t, err)
+	require.NoError(t, verify(signMLDSA(t, sk, "pq1", idClaims(srv.URL))))
 
-	_, err = p.verify(context.Background(), "hanzo-cd", signed, false)
-	require.NoError(t, err)
-	_, err = p.verify(context.Background(), "hanzo-cd", signMLDSA(t, sk, "pq1", idClaims(srv.URL)), false)
-	require.NoError(t, err)
+	for _, c := range []struct {
+		name   string
+		method jwt.SigningMethod
+		kid    string
+		key    any
+	}{
+		{"RS256", jwt.SigningMethodRS256, "rs1", rk},
+		{"RS512", jwt.SigningMethodRS512, "rs1", rk},
+		{"ES256", jwt.SigningMethodES256, "es1", ek},
+		{"EdDSA", jwt.SigningMethodEdDSA, "ed1", edk},
+		{"RS256 under the ML-DSA-65 kid", jwt.SigningMethodRS256, "pq1", rk},
+	} {
+		t.Run(c.name+" token is refused", func(t *testing.T) {
+			tok := jwt.NewWithClaims(c.method, idClaims(srv.URL))
+			tok.Header["kid"] = c.kid
+			signed, err := tok.SignedString(c.key)
+			require.NoError(t, err)
+			assert.Error(t, verify(signed))
+		})
+	}
 
-	confused := jwt.NewWithClaims(jwt.SigningMethodRS256, idClaims(srv.URL))
-	confused.Header["kid"] = "pq1"
-	cs, err := confused.SignedString(rk)
-	require.NoError(t, err)
-	_, err = p.verify(context.Background(), "hanzo-cd", cs, false)
-	assert.Error(t, err)
+	t.Run("a set of classical keys alone verifies nothing", func(t *testing.T) {
+		only := newIAMServer(t, map[string]any{"kty": "RSA", "alg": "RS256", "use": "sig", "kid": "rs1", "n": b64.EncodeToString(rk.N.Bytes()), "e": "AQAB"})
+		tok := jwt.NewWithClaims(jwt.SigningMethodRS256, idClaims(only.URL))
+		tok.Header["kid"] = "rs1"
+		signed, err := tok.SignedString(rk)
+		require.NoError(t, err)
+		_, err = only.provider().verify(context.Background(), "hanzo-cd", signed, false)
+		assert.Error(t, err)
+	})
 }
