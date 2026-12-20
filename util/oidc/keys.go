@@ -50,7 +50,8 @@ func newKeySet(url, issuer string, client *http.Client) *keySet {
 // VerifySignature implements go-oidc's KeySet. It returns the payload of a token signed by a key the issuer
 // publishes under the token's kid.
 func (k *keySet) VerifySignature(ctx context.Context, raw string) ([]byte, error) {
-	if _, err := authz.Verify(raw, func(kid string) []crypto.PublicKey { return k.resolve(ctx, kid) }, []string{k.issuer}); err != nil {
+	// Classical tokens are still read until IAM issues ML-DSA-65 everywhere (step b2); stage 2 deletes the option.
+	if _, err := authz.Verify(raw, func(kid string) []crypto.PublicKey { return k.resolve(ctx, kid) }, []string{k.issuer}, authz.WithLegacyClassicalCrypto()); err != nil {
 		return nil, err
 	}
 	parts := strings.Split(raw, ".")
