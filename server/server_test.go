@@ -15,7 +15,6 @@ import (
 	"testing"
 	"time"
 
-	jose "github.com/go-jose/go-jose/v4"
 	"github.com/golang-jwt/jwt/v5"
 	log "github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
@@ -663,7 +662,7 @@ func dexMockHandler(t *testing.T, url string) func(http.ResponseWriter, *http.Re
     "public"
   ],
   "id_token_signing_alg_values_supported": [
-    "RS256", "HS256"
+    "ML-DSA-65"
   ],
   "code_challenge_methods_supported": [
     "S256",
@@ -698,16 +697,7 @@ func dexMockHandler(t *testing.T, url string) func(http.ResponseWriter, *http.Re
 				t.Fail()
 			}
 		case "/v1/dex/keys":
-			pubKey, err := jwt.ParseRSAPublicKeyFromPEM(testutil.Cert)
-			require.NoError(t, err)
-			jwks := jose.JSONWebKeySet{
-				Keys: []jose.JSONWebKey{
-					{
-						Key: pubKey,
-					},
-				},
-			}
-			out, err := json.Marshal(jwks)
+			out, err := testutil.PublishedJWKS()
 			require.NoError(t, err)
 			_, err = w.Write(out)
 			require.NoError(t, err)
