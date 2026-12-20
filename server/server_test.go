@@ -703,7 +703,8 @@ func dexMockHandler(t *testing.T, url string) func(http.ResponseWriter, *http.Re
 			jwks := jose.JSONWebKeySet{
 				Keys: []jose.JSONWebKey{
 					{
-						Key: pubKey,
+						Key:   pubKey,
+						KeyID: testutil.TestKeyID,
 					},
 				},
 			}
@@ -866,6 +867,7 @@ func TestGetClaims(t *testing.T) {
 			testDataCopy.claims["iss"] = oidcURL
 			testDataCopy.expectedClaims["iss"] = oidcURL
 			token := jwt.NewWithClaims(jwt.SigningMethodRS512, testDataCopy.claims)
+			token.Header["kid"] = testutil.TestKeyID
 			key, err := jwt.ParseRSAPrivateKeyFromPEM(testutil.PrivateKey)
 			require.NoError(t, err)
 			tokenString, err := token.SignedString(key)
@@ -933,6 +935,7 @@ clientSecret: $oidc.clientSecret`, oidcServer.URL)
 		"sid": sid,
 		"exp": jwt.NewNumericDate(time.Now().Add(-time.Minute)),
 	})
+	expired.Header["kid"] = testutil.TestKeyID
 	key, err := jwt.ParseRSAPrivateKeyFromPEM(testutil.PrivateKey)
 	require.NoError(t, err)
 	tokenString, err := expired.SignedString(key)
@@ -1101,6 +1104,7 @@ func TestAuthenticate_3rd_party_JWTs(t *testing.T) {
 			key, err := jwt.ParseRSAPrivateKeyFromPEM(testutil.PrivateKey)
 			require.NoError(t, err)
 			token := jwt.NewWithClaims(signingMethod, testDataCopy.claims)
+			token.Header["kid"] = testutil.TestKeyID
 			tokenString, err := token.SignedString(key)
 			require.NoError(t, err)
 			ctx = metadata.NewIncomingContext(t.Context(), metadata.Pairs(apiclient.MetaDataTokenKey, tokenString))

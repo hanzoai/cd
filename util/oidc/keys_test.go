@@ -163,14 +163,14 @@ func TestUnusableAKPEntriesDoNotDenyTheSet(t *testing.T) {
 		map[string]any{"kty": "AKP", "alg": "ML-DSA-65", "kid": "short", "pub": b64.EncodeToString([]byte("raw"))},
 		map[string]any{"kty": "AKP", "alg": "ML-DSA-44", "kid": "wrong-alg", "pub": pub},
 		map[string]any{"kty": "AKP", "kid": "no-alg", "pub": pub},
-		map[string]any{"kty": "MLDSA", "alg": "MLDSA65", "kid": "retired", "x": pub},
+		map[string]any{"kty": "MLDSA", "alg": "ML-DSA-65", "kid": "retired-wrong-alg", "x": pub},
 		authz.PublicJWK("good", sk.PublicKey()),
 	)
 	p := srv.provider()
 
 	_, err := p.verify(context.Background(), "hanzo-cd", signMLDSA(t, sk, "good", idClaims(srv.URL)), false)
 	require.NoError(t, err)
-	for _, kid := range []string{"short", "wrong-alg", "no-alg", "retired"} {
+	for _, kid := range []string{"short", "wrong-alg", "no-alg", "retired-wrong-alg"} {
 		_, err := p.verify(context.Background(), "hanzo-cd", signMLDSA(t, sk, kid, idClaims(srv.URL)), false)
 		assert.Error(t, err, kid)
 	}

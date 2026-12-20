@@ -18,6 +18,7 @@ func Test_UnverifiedHasAudClaim(t *testing.T) {
 		t.Helper()
 		claims := jwt.RegisteredClaims{Audience: aud, Subject: "admin", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24))}
 		token := jwt.NewWithClaims(jwt.SigningMethodRS512, claims)
+		token.Header["kid"] = utiltest.TestKeyID
 		key, err := jwt.ParseRSAPrivateKeyFromPEM(utiltest.PrivateKey)
 		require.NoError(t, err)
 		tokenString, err := token.SignedString(key)
