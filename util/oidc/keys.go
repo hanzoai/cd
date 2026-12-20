@@ -20,8 +20,13 @@ import (
 const (
 	// keyTTL is how long a fetched JWKS is served before it is fetched again.
 	keyTTL = 15 * time.Minute
-	// keyRefreshFloor bounds how often a token naming an unknown kid can trigger a fetch.
+	// keyRefreshFloor is the least time between two fetches of the JWKS, whether the first succeeded or not: a
+	// token naming an unknown kid, or an issuer that is down, is asked about once per floor, not once per request.
 	keyRefreshFloor = 10 * time.Second
+	// keyMaxStale is the oldest a held set may be and still be served after the issuer stops answering: four
+	// TTLs, never under an hour (a token lives an hour). Past it the set holds nothing, so a key the issuer
+	// removed does not verify for as long as the issuer stays down.
+	keyMaxStale = max(4*keyTTL, time.Hour)
 	// maxJWKSBytes caps the JWKS document read from the issuer.
 	maxJWKSBytes = 1 << 20
 )
@@ -59,8 +64,9 @@ func (k *keySet) VerifySignature(ctx context.Context, raw string) ([]byte, error
 	return base64.RawURLEncoding.DecodeString(parts[1])
 }
 
-// resolve returns the published keys for kid. A kid that is not held fetches the set again, at most once per
-// keyRefreshFloor; a failed fetch keeps serving the set already held.
+// resolve returns the published keys for kid. A kid that is not held, or a set past keyTTL, fetches the set
+// again, at most once per keyRefreshFloor and one fetch at a time (a concurrent caller waits for it). A failed
+// fetch keeps serving the set already held until it is older than keyMaxStale.
 func (k *keySet) resolve(ctx context.Context, kid string) []crypto.PublicKey {
 	k.mu.Lock()
 	defer k.mu.Unlock()
@@ -75,6 +81,9 @@ func (k *keySet) resolve(ctx context.Context, kid string) []crypto.PublicKey {
 		} else {
 			k.byKid, k.fetched = set, time.Now()
 		}
+	}
+	if k.byKid == nil || time.Since(k.fetched) >= keyMaxStale {
+		return nil
 	}
 	return k.byKid[kid]
 }
