@@ -112,6 +112,9 @@ rawN1NFkKr5MCxl5Q4veocU94ThOlFdYgreyVX6s40ZL1eF0RvAQ+e0oFT7SfCHu
 B3XwyYtAFsaO5r7oEc1Bv6oNSbE+FNJzRdjkWEIhdLVKlepil/w=
 -----END RSA PRIVATE KEY-----`)
 
+// TestKeyID is the kid of the key the test issuers publish and sign with.
+const TestKeyID = "test-key"
+
 func dexMockHandler(t *testing.T, url string) func(http.ResponseWriter, *http.Request) {
 	t.Helper()
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -142,7 +145,8 @@ func dexMockHandler(t *testing.T, url string) func(http.ResponseWriter, *http.Re
 			jwks := jose.JSONWebKeySet{
 				Keys: []jose.JSONWebKey{
 					{
-						Key: pubKey,
+						Key:   pubKey,
+						KeyID: TestKeyID,
 					},
 				},
 			}
@@ -207,7 +211,8 @@ func oidcMockHandler(t *testing.T, url string, tokenRequestPreHandler func(r *ht
 			jwks := jose.JSONWebKeySet{
 				Keys: []jose.JSONWebKey{
 					{
-						Key: pubKey,
+						Key:   pubKey,
+						KeyID: TestKeyID,
 					},
 				},
 			}
@@ -282,6 +287,7 @@ func generateJWTToken(issuer string) (string, error) {
 		"iss":  issuer,
 		"exp":  time.Now().Add(time.Hour).Unix(), // Set the expiration time
 	})
+	token.Header["kid"] = TestKeyID
 	key, err := jwt.ParseRSAPrivateKeyFromPEM(PrivateKey)
 	if err != nil {
 		return "", fmt.Errorf("failed to parse RSA private key: %w", err)

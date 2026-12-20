@@ -38,6 +38,7 @@ type providerImpl struct {
 	issuerURL      string
 	client         *http.Client
 	goOIDCProvider *gooidc.Provider
+	keys           *keySet
 }
 
 var _ Provider = &providerImpl{}
@@ -74,7 +75,24 @@ func (p *providerImpl) newGoOIDCProvider() (*gooidc.Provider, error) {
 	}
 	s, _ := ParseConfig(prov)
 	log.Infof("OIDC supported scopes: %v", s.ScopesSupported)
+	var published struct {
+		JWKSURI string `json:"jwks_uri"`
+	}
+	if err := prov.Claims(&published); err != nil {
+		return nil, fmt.Errorf("failed to read jwks_uri of provider %q: %w", p.issuerURL, err)
+	}
+	if published.JWKSURI == "" {
+		return nil, fmt.Errorf("provider %q publishes no jwks_uri", p.issuerURL)
+	}
+	p.keys = newKeySet(published.JWKSURI, p.issuerURL, p.client)
 	return prov, nil
+}
+
+// verifier returns the go-oidc verifier whose signatures are checked against the provider's published keys.
+func (p *providerImpl) verifier(config *gooidc.Config) *gooidc.IDTokenVerifier {
+	cfg := *config
+	cfg.SupportedSigningAlgs = signingAlgs
+	return gooidc.NewVerifier(p.issuerURL, p.keys, &cfg)
 }
 
 type tokenVerificationError struct {
@@ -164,13 +182,12 @@ func (p *providerImpl) verify(ctx context.Context, clientID, tokenString string,
 	var span trace.Span
 	ctx, span = tracer.Start(ctx, "oidc.providerImpl.verify")
 	defer span.End()
-	prov, err := p.provider()
-	if err != nil {
+	if _, err := p.provider(); err != nil {
 		span.SetStatus(codes.Error, fmt.Sprintf("failed to query provider: %v", err))
 		return nil, err
 	}
 	config := &gooidc.Config{ClientID: clientID, SkipClientIDCheck: skipClientIDCheck}
-	verifier := prov.Verifier(config)
+	verifier := p.verifier(config)
 	idToken, err := verifier.Verify(ctx, tokenString)
 	if err != nil {
 		// HACK: if we failed token verification, it's possible the reason was because dex
@@ -190,7 +207,7 @@ func (p *providerImpl) verify(ctx context.Context, clientID, tokenString string,
 			// return original error if we fail to re-initialize OIDC
 			return nil, err
 		}
-		verifier = newProvider.Verifier(config)
+		verifier = p.verifier(config)
 		idToken, err = verifier.Verify(ctx, tokenString)
 		if err != nil {
 			span.SetStatus(codes.Error, fmt.Sprintf("hack: error verifying token: %v", err))
