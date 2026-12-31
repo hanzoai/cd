@@ -1,5 +1,5 @@
 # Canonical CI/CD config for hanzoai/cd ("Hanzo CD") — read by both the
-# hanzoai/ci reusable workflow (.github/workflows/cicd.yml) and
+# hanzoai/ci reusable workflow (.hanzo/workflows/cicd.yml) and
 # platform.hanzo.ai.
 #
 # One image: the root multi-stage Dockerfile builds the UI plus every cd-*
@@ -51,15 +51,15 @@ test:
   # react-router v7) and served a blank cd.hanzo.ai; this gate fails on it.
   - name: ui-smoke
     run: |
+      command -v bun >/dev/null 2>&1 || { curl -fsSL https://bun.sh/install | bash; export PATH="$HOME/.bun/bin:$PATH"; }
       cd ui
-      corepack enable
-      pnpm install --frozen-lockfile
-      NODE_OPTIONS=--max_old_space_size=8192 pnpm build
+      bun install
+      NODE_OPTIONS=--max_old_space_size=8192 bun run build
       # The runner image bakes browsers under /opt/playwright as root, so the
       # job's own copy goes where the job may write.
       export PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/ms-playwright"
-      pnpm exec playwright install chromium
-      pnpm smoke
+      bunx playwright install chromium
+      bun run smoke
 
 # BUILD-ONLY, deliberately: no `deploy:` block. The live `hanzo-cd` namespace
 # reconciles the whole Hanzo fleet — Hanzo CD IS the delivery mechanism for
