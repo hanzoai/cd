@@ -2,7 +2,7 @@ module github.com/hanzoai/cd
 
 // Do NOT bump this unless we use features that are only available on the new version.
 // If you want to update the BUILD version, just update go versions in the release workflows.
-go 1.27.1
+go 1.27.5
 
 require (
 	code.gitea.io/sdk/gitea v0.25.1
@@ -67,7 +67,7 @@ require (
 	github.com/grpc-ecosystem/go-grpc-middleware/v2 v2.3.3
 	github.com/grpc-ecosystem/grpc-gateway v1.16.0
 	github.com/hanzoai/cd/gitops-engine v0.0.0-00010101000000-000000000000 // Tagged as gitops-engine/vX.Y.Z at release time
-	github.com/hanzokv/go/v9 v9.22.0
+	github.com/hanzokv/go/v9 v9.23.0
 	github.com/hanzos3/blake2b-simd v1.0.0
 	github.com/hashicorp/go-retryablehttp v0.7.8
 	github.com/improbable-eng/grpc-web v0.15.1-0.20230209220825-1d9bbb09a099

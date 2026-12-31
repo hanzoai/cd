@@ -32,7 +32,19 @@ images:
 # so `go-build` fails a broken PR fast, before waiting on the full image.
 test:
   - name: go-build
-    run: CGO_ENABLED=0 go build ./...
+    run: |
+      set -e
+      export GOPRIVATE="${GOPRIVATE:+$GOPRIVATE,}github.com/hanzokv/*"
+      export GONOSUMDB="${GONOSUMDB:+$GONOSUMDB,}github.com/hanzokv/*"
+      FORGE_TOK="${HANZO_API_TOKEN:-${GIT_AUTH_TOKEN:-${PACKAGE_TOKEN:-${GITHUB_TOKEN:-}}}}"
+      if [ -n "$FORGE_TOK" ]; then
+        export GIT_CONFIG_COUNT=2 \
+          GIT_CONFIG_KEY_0="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv-go.git.insteadOf" \
+          GIT_CONFIG_VALUE_0="https://github.com/hanzokv/go.git" \
+          GIT_CONFIG_KEY_1="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv-go.insteadOf" \
+          GIT_CONFIG_VALUE_1="https://github.com/hanzokv/go"
+      fi
+      CGO_ENABLED=0 go build ./...
   # The built UI in a browser against ui/smoke/stub.mjs: every page the smoke
   # visits must render with no page error, console error or failed API call.
   # v3.7.3 shipped a bundle that threw at load (withRouter, gone in

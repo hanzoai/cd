@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 ARG BASE_IMAGE=docker.io/library/ubuntu:26.04@sha256:f3d28607ddd78734bb7f71f117f3c6706c666b8b76cbff7c9ff6e5718d46ff64
 ####################################################################################################
 # Builder image
@@ -121,12 +122,29 @@ RUN NODE_ENV='production' NODE_ONLINE_ENV='online' NODE_OPTIONS=--max_old_space_
 ####################################################################################################
 FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.1@sha256:3680233e3204827fbdc66088528ae6d4b3d034f51d03a99d454f6de034888244 AS hanzocd-build
 
+ENV GOTOOLCHAIN=auto \
+    GOPRIVATE=github.com/hanzokv/* \
+    GONOSUMDB=github.com/hanzokv/*
+
 WORKDIR /go/src/github.com/hanzoai/cd
 
 COPY go.* ./
 RUN mkdir -p gitops-engine
 COPY gitops-engine/go.* ./gitops-engine
-RUN go mod download
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=secret,id=GIT_AUTH_TOKEN \
+    --mount=type=secret,id=package_token \
+    FORGE_TOK=""; \
+    if [ -s /run/secrets/GIT_AUTH_TOKEN ]; then FORGE_TOK=$(cat /run/secrets/GIT_AUTH_TOKEN); \
+    elif [ -s /run/secrets/package_token ]; then FORGE_TOK=$(cat /run/secrets/package_token); fi; \
+    if [ -n "$FORGE_TOK" ]; then \
+      export GIT_CONFIG_COUNT=2 \
+             GIT_CONFIG_KEY_0="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv-go.git.insteadOf" \
+             GIT_CONFIG_VALUE_0="https://github.com/hanzokv/go.git" \
+             GIT_CONFIG_KEY_1="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv-go.insteadOf" \
+             GIT_CONFIG_VALUE_1="https://github.com/hanzokv/go"; \
+    fi; \
+    go mod download
 
 # Perform the build
 COPY . .
