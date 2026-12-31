@@ -162,7 +162,10 @@ func (r *redisCache) OnUpdated(ctx context.Context, key string, callback func() 
 		select {
 		case <-ctx.Done():
 			return nil
-		case <-ch:
+		case _, ok := <-ch:
+			if !ok {
+				return nil
+			}
 			if err := callback(); err != nil {
 				return err
 			}

@@ -242,3 +242,63 @@ func TestCredentialFileHandling(t *testing.T) {
 		assert.Equal(t, "value", val)
 	})
 }
+
+func TestBuildRedisOptions_KVURL(t *testing.T) {
+	t.Run("plain host port", func(t *testing.T) {
+		opts, err := buildRedisOptions("cd-redis:6379", "pw", "user", 2, 3, nil)
+		require.NoError(t, err)
+		assert.Equal(t, "cd-redis:6379", opts.Addr)
+		assert.Equal(t, "pw", opts.Password)
+		assert.Equal(t, "user", opts.Username)
+		assert.Equal(t, 2, opts.DB)
+		assert.Equal(t, 3, opts.MaxRetries)
+	})
+
+	t.Run("kv URL parsed with overrides", func(t *testing.T) {
+		opts, err := buildRedisOptions("kv://urluser:urlpw@kv.internal:6379/1", "", "", 0, 3, nil)
+		require.NoError(t, err)
+		assert.Equal(t, "kv.internal:6379", opts.Addr)
+		assert.Equal(t, "urluser", opts.Username)
+		assert.Equal(t, "urlpw", opts.Password)
+		assert.Equal(t, 1, opts.DB)
+		assert.Equal(t, 3, opts.MaxRetries)
+
+		overridden, err := buildRedisOptions("kv://urluser:urlpw@kv.internal:6379/1", "override-pw", "override-user", 4, 5, nil)
+		require.NoError(t, err)
+		assert.Equal(t, "override-user", overridden.Username)
+		assert.Equal(t, "override-pw", overridden.Password)
+		assert.Equal(t, 4, overridden.DB)
+		assert.Equal(t, 5, overridden.MaxRetries)
+	})
+
+	t.Run("zap+pq URL routed through kv.ParseURL", func(t *testing.T) {
+		for _, raw := range []string{
+			"zap+pq://127.0.0.1:9182/2",
+			"zap+purepq://127.0.0.1:9182/2",
+			"zap://127.0.0.1:9182/2",
+		} {
+			opts, err := buildRedisOptions(raw, "", "", 0, 3, nil)
+			if err == nil {
+				assert.Equal(t, "127.0.0.1:9182", opts.Addr)
+				assert.Equal(t, 2, opts.DB)
+				assert.Equal(t, 3, opts.MaxRetries)
+				continue
+			}
+			assert.Contains(t, err.Error(), "invalid URL scheme")
+		}
+	})
+
+	t.Run("malformed URL fails closed", func(t *testing.T) {
+		_, err := buildRedisOptions("://bad", "", "", 0, 3, nil)
+		require.Error(t, err)
+	})
+
+	t.Run("KV_URL env default for --redis flag", func(t *testing.T) {
+		t.Setenv("KV_URL", "kv://127.0.0.1:6379/1")
+		cmd := &cobra.Command{}
+		AddCacheFlagsToCmd(cmd)
+		got, err := cmd.Flags().GetString("redis")
+		require.NoError(t, err)
+		assert.Equal(t, "kv://127.0.0.1:6379/1", got)
+	})
+}

@@ -47,23 +47,56 @@ func NewCache(client CacheClient) *Cache {
 	return &Cache{client}
 }
 
-func buildRedisClient(redisAddress, password, username string, redisDB, maxRetries int, tlsConfig *tls.Config) *kv.Client {
-	opts := &kv.Options{
-		Addr:       redisAddress,
+func buildRedisOptions(redisAddress, password, username string, redisDB, maxRetries int, tlsConfig *tls.Config) (*kv.Options, error) {
+	addr := strings.TrimSpace(redisAddress)
+	if strings.Contains(addr, "://") {
+		opts, err := kv.ParseURL(addr)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse KV URL: %w", err)
+		}
+		if password != "" {
+			opts.Password = password
+		}
+		if username != "" {
+			opts.Username = username
+		}
+		if redisDB != 0 {
+			opts.DB = redisDB
+		}
+		if maxRetries != 0 {
+			opts.MaxRetries = maxRetries
+		}
+		if tlsConfig != nil {
+			opts.TLSConfig = tlsConfig
+		}
+		return opts, nil
+	}
+
+	return &kv.Options{
+		Addr:       addr,
 		Password:   password,
 		DB:         redisDB,
 		MaxRetries: maxRetries,
 		TLSConfig:  tlsConfig,
 		Username:   username,
+	}, nil
+}
+
+func buildRedisClient(redisAddress, password, username string, redisDB, maxRetries int, tlsConfig *tls.Config) (*kv.Client, error) {
+	opts, err := buildRedisOptions(redisAddress, password, username, redisDB, maxRetries, tlsConfig)
+	if err != nil {
+		return nil, err
 	}
 
 	client := kv.NewClient(opts)
 
 	client.AddHook(kv.Hook(NewRedisReconnectHook(func() {
-		*client = *buildRedisClient(redisAddress, password, username, redisDB, maxRetries, tlsConfig)
+		if reconnected, err := buildRedisClient(redisAddress, password, username, redisDB, maxRetries, tlsConfig); err == nil {
+			*client = *reconnected
+		}
 	})))
 
-	return client
+	return client, nil
 }
 
 func buildFailoverRedisClient(sentinelMaster, sentinelUsername, sentinelPassword, password, username string, redisDB, maxRetries int, tlsConfig *tls.Config, sentinelAddresses []string) *kv.Client {
@@ -222,7 +255,14 @@ func AddCacheFlagsToCmd(cmd *cobra.Command, opts ...Options) func() (*Cache, err
 	opt := mergeOptions(opts...)
 	var defaultCacheExpiration time.Duration
 
-	cmd.Flags().StringVar(&redisAddress, opt.FlagPrefix+"redis", env.StringFromEnv(opt.getEnvPrefix()+"KV_SERVER", ""), "Redis server hostname and port (e.g. cd-redis:6379). ")
+	defaultRedisAddr := env.StringFromEnv(opt.getEnvPrefix()+"KV_URL", "")
+	if defaultRedisAddr == "" {
+		defaultRedisAddr = env.StringFromEnv(opt.getEnvPrefix()+"KV_SERVER", "")
+	}
+	if defaultRedisAddr == "" {
+		defaultRedisAddr = env.StringFromEnv(opt.getEnvPrefix()+"REDIS_SERVER", "")
+	}
+	cmd.Flags().StringVar(&redisAddress, opt.FlagPrefix+"redis", defaultRedisAddr, "KV server address or URL (e.g. zap+pq://127.0.0.1:9182, kv://cd-kv:6379, or cd-redis:6379). ")
 	redisAddressSrc := getFlagVal(cmd, opt, "redis", cmd.Flags().GetString)
 	cmd.Flags().IntVar(&redisDB, opt.FlagPrefix+"redisdb", env.ParseNumFromEnv(opt.getEnvPrefix()+"REDISDB", 0, 0, math.MaxInt32), "Redis database.")
 	redisDBSrc := getFlagVal(cmd, opt, "redisdb", cmd.Flags().GetInt)
@@ -327,7 +367,10 @@ func AddCacheFlagsToCmd(cmd *cobra.Command, opts ...Options) func() (*Cache, err
 			redisAddress = common.DefaultRedisAddr
 		}
 
-		client := buildRedisClient(redisAddress, password, username, redisDB, maxRetries, tlsConfig)
+		client, err := buildRedisClient(redisAddress, password, username, redisDB, maxRetries, tlsConfig)
+		if err != nil {
+			return nil, err
+		}
 		opt.callOnClientCreated(client)
 		return NewCache(NewRedisCache(client, defaultCacheExpiration, compression)), nil
 	}

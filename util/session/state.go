@@ -64,7 +64,10 @@ func (storage *userStateStorage) watchRevokedTokens(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			return
-		case val := <-ch:
+		case val, ok := <-ch:
+			if !ok || val == nil {
+				return
+			}
 			storage.lock.Lock()
 			storage.revokedTokens[val.Payload] = true
 			storage.recentRevokedTokens[val.Payload] = true
