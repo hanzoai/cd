@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/hanzokv/go/v9"
+	"hanzo.ai/kv/v10"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

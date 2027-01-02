@@ -37,7 +37,7 @@ import (
 	"github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/recovery"
 	"github.com/grpc-ecosystem/grpc-gateway/runtime"
 	"github.com/hanzoai/cd/util/vendored/sync"
-	"github.com/hanzokv/go/v9"
+	"hanzo.ai/kv/v10"
 	"github.com/improbable-eng/grpc-web/go/grpcweb"
 	"github.com/prometheus/client_golang/prometheus"
 	log "github.com/sirupsen/logrus"

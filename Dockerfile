@@ -123,8 +123,8 @@ RUN NODE_ENV='production' NODE_ONLINE_ENV='online' NODE_OPTIONS=--max_old_space_
 FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.1@sha256:3680233e3204827fbdc66088528ae6d4b3d034f51d03a99d454f6de034888244 AS hanzocd-build
 
 ENV GOTOOLCHAIN=auto \
-    GOPRIVATE=github.com/hanzokv/* \
-    GONOSUMDB=github.com/hanzokv/*
+    GOPRIVATE=github.com/hanzokv/*,hanzo.ai/kv,hanzo.ai/kv/* \
+    GONOSUMDB=github.com/hanzokv/*,hanzo.ai/kv,hanzo.ai/kv/*
 
 WORKDIR /go/src/github.com/hanzoai/cd
 
@@ -138,11 +138,15 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     if [ -s /run/secrets/GIT_AUTH_TOKEN ]; then FORGE_TOK=$(cat /run/secrets/GIT_AUTH_TOKEN); \
     elif [ -s /run/secrets/package_token ]; then FORGE_TOK=$(cat /run/secrets/package_token); fi; \
     if [ -n "$FORGE_TOK" ]; then \
-      export GIT_CONFIG_COUNT=2 \
+      export GIT_CONFIG_COUNT=4 \
              GIT_CONFIG_KEY_0="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv-go.git.insteadOf" \
              GIT_CONFIG_VALUE_0="https://github.com/hanzokv/go.git" \
              GIT_CONFIG_KEY_1="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv-go.insteadOf" \
-             GIT_CONFIG_VALUE_1="https://github.com/hanzokv/go"; \
+             GIT_CONFIG_VALUE_1="https://github.com/hanzokv/go" \
+             GIT_CONFIG_KEY_2="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv.git.insteadOf" \
+             GIT_CONFIG_VALUE_2="https://git.hanzo.ai/hanzoai/kv.git" \
+             GIT_CONFIG_KEY_3="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv.insteadOf" \
+             GIT_CONFIG_VALUE_3="https://git.hanzo.ai/hanzoai/kv"; \
     fi; \
     go mod download
 

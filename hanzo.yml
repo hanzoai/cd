@@ -34,15 +34,19 @@ test:
   - name: go-build
     run: |
       set -e
-      export GOPRIVATE="${GOPRIVATE:+$GOPRIVATE,}github.com/hanzokv/*"
-      export GONOSUMDB="${GONOSUMDB:+$GONOSUMDB,}github.com/hanzokv/*"
+      export GOPRIVATE="${GOPRIVATE:+$GOPRIVATE,}github.com/hanzokv/*,hanzo.ai/kv,hanzo.ai/kv/*"
+      export GONOSUMDB="${GONOSUMDB:+$GONOSUMDB,}github.com/hanzokv/*,hanzo.ai/kv,hanzo.ai/kv/*"
       FORGE_TOK="${HANZO_API_TOKEN:-${GIT_AUTH_TOKEN:-${PACKAGE_TOKEN:-${GITHUB_TOKEN:-}}}}"
       if [ -n "$FORGE_TOK" ]; then
-        export GIT_CONFIG_COUNT=2 \
+        export GIT_CONFIG_COUNT=4 \
           GIT_CONFIG_KEY_0="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv-go.git.insteadOf" \
           GIT_CONFIG_VALUE_0="https://github.com/hanzokv/go.git" \
           GIT_CONFIG_KEY_1="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv-go.insteadOf" \
-          GIT_CONFIG_VALUE_1="https://github.com/hanzokv/go"
+          GIT_CONFIG_VALUE_1="https://github.com/hanzokv/go" \
+          GIT_CONFIG_KEY_2="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv.git.insteadOf" \
+          GIT_CONFIG_VALUE_2="https://git.hanzo.ai/hanzoai/kv.git" \
+          GIT_CONFIG_KEY_3="url.https://x:${FORGE_TOK}@git.hanzo.ai/hanzoai/kv.insteadOf" \
+          GIT_CONFIG_VALUE_3="https://git.hanzo.ai/hanzoai/kv"
       fi
       CGO_ENABLED=0 go build ./...
   # The built UI in a browser against ui/smoke/stub.mjs: every page the smoke
