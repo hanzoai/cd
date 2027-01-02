@@ -55,9 +55,13 @@ test:
   # react-router v7) and served a blank cd.hanzo.ai; this gate fails on it.
   - name: ui-smoke
     run: |
+      set -euo pipefail
       command -v bun >/dev/null 2>&1 || { curl -fsSL https://bun.sh/install | bash; export PATH="$HOME/.bun/bin:$PATH"; }
       cd ui
-      bun install
+      # Factory Actions exports GITHUB_API_URL=https://factory.hanzo.ai/v1 and a Factory
+      # GITHUB_TOKEN, causing bun to query Factory (404) for github.com git dependencies
+      # like argo-ui. Unset them so bun resolves upstream github.com tarballs cleanly.
+      env -u GITHUB_API_URL -u GITHUB_SERVER_URL -u GITHUB_TOKEN -u GH_TOKEN bun install
       NODE_OPTIONS=--max_old_space_size=8192 bun run build
       # The runner image bakes browsers under /opt/playwright as root, so the
       # job's own copy goes where the job may write.
