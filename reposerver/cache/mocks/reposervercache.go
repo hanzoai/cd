@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"hanzo.ai/kv/v10"
+	"hanzo.ai/kv"
 	"github.com/stretchr/testify/mock"
 
 	cacheutil "github.com/hanzoai/cd/util/cache"

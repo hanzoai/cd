@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"hanzo.ai/kv/v10"
+	"hanzo.ai/kv"
 	"k8s.io/apimachinery/pkg/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 

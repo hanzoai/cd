@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"hanzo.ai/kv/v10"
+	"hanzo.ai/kv"
 	"github.com/prometheus/client_golang/prometheus"
 	promcm "github.com/prometheus/client_model/go"
 	"github.com/stretchr/testify/assert"

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"hanzo.ai/kv/v10"
+	"hanzo.ai/kv"
 	log "github.com/sirupsen/logrus"
 
 	utilio "github.com/hanzoai/cd/util/io"

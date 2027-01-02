@@ -7,7 +7,7 @@ import (
 	"github.com/alicebob/miniredis/v2"
 	"github.com/stretchr/testify/assert"
 
-	"hanzo.ai/kv/v10"
+	"hanzo.ai/kv"
 )
 
 func Test_ReconnectCallbackHookCalled(t *testing.T) {

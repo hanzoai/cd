@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/hanzoai/cd/util/vendored/stats"
-	"hanzo.ai/kv/v10"
+	"hanzo.ai/kv"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	"k8s.io/apimachinery/pkg/util/wait"

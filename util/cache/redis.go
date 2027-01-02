@@ -16,7 +16,7 @@ import (
 	"github.com/hanzoai/cd/util/env"
 	utilio "github.com/hanzoai/cd/util/io"
 
-	"hanzo.ai/kv/v10"
+	"hanzo.ai/kv"
 )
 
 type RedisCompressionType string

@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/hanzoai/cd/gitops-engine/pkg/utils/kube"
-	"hanzo.ai/kv/v10"
+	"hanzo.ai/kv"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	corev1 "k8s.io/api/core/v1"

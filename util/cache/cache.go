@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"hanzo.ai/kv/v10"
+	"hanzo.ai/kv"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 
